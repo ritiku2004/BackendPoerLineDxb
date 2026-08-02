@@ -14,7 +14,8 @@ const AppError = require('../utils/AppError');
 
 // Media server configuration
 const MEDIA_SERVER_URL = 'https://media.powerlinedxb.com';
-const UPLOAD_ENDPOINT = `${MEDIA_SERVER_URL}/upload`;
+const UPLOAD_ENDPOINT = `${MEDIA_SERVER_URL}/upload.php`;
+const UPLOAD_TOKEN = 'PowerLineSecretToken2026';
 
 /**
  * Upload a file to media.powerlinedxb.com.
@@ -34,6 +35,7 @@ const uploadToMediaServer = async (file) => {
     const response = await axios.post(UPLOAD_ENDPOINT, formData, {
       headers: {
         ...formData.getHeaders(),
+        'X-Upload-Token': UPLOAD_TOKEN,
       },
       maxContentLength: Infinity,
       maxBodyLength: Infinity,
@@ -44,32 +46,22 @@ const uploadToMediaServer = async (file) => {
     cleanupTempFile(file.path);
 
     // Return the media URL from the server response
-    // Adjust the response parsing based on your media server's response format
+    if (response.data && response.data.status === 'success') {
+      return response.data.url;
+    }
+
     if (response.data && response.data.url) {
       return response.data.url;
     }
 
-    // If the server returns the URL in a different format, handle it here
-    if (response.data && response.data.data && response.data.data.url) {
-      return response.data.data.url;
-    }
-
-    // Fallback: construct URL from filename
-    const fileName = response.data?.filename || response.data?.data?.filename || file.originalname;
-    return `${MEDIA_SERVER_URL}/uploads/${fileName}`;
+    throw new AppError('Failed upload response from media server', 400);
   } catch (error) {
-    console.error('Media upload error:', error.message);
-
-    // Clean up temp file even on failure
+    console.error('Media upload error details:', error.response?.data || error.message);
+    
+    // Clean up temp file on failure
     cleanupTempFile(file.path);
-
-    // If the media server is unreachable, fall back to local storage
-    if (error.code === 'ECONNREFUSED' || error.code === 'ENOTFOUND' || error.code === 'ETIMEDOUT') {
-      console.warn('Media server unreachable. Using local fallback.');
-      return await uploadLocally(file);
-    }
-
-    throw new AppError('Failed to upload file to media server', 500);
+    
+    throw new AppError(`Failed to upload file to media subdomain: ${error.message}`, 500);
   }
 };
 
@@ -83,7 +75,10 @@ const uploadLocally = async (file) => {
   // File is already saved by Multer in the uploads directory
   // Return a relative URL that the backend serves as static files
   const fileName = path.basename(file.path);
-  return `/uploads/${fileName}`;
+  const baseUrl = process.env.NODE_ENV === 'production'
+    ? 'https://backend.powerlinedxb.com'
+    : '';
+  return `${baseUrl}/uploads/${fileName}`;
 };
 
 /**

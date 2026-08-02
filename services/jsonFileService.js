@@ -7,11 +7,16 @@
 
 const fs = require('fs').promises;
 const path = require('path');
+const axios = require('axios');
 const { v4: uuidv4 } = require('uuid');
 const AppError = require('../utils/AppError');
 
 // Base path to the data directory
 const DATA_DIR = path.join(__dirname, '..', 'data');
+
+// Remote media server database config
+const MEDIA_SERVER_URL = 'https://media.powerlinedxb.com';
+const UPLOAD_TOKEN = 'PowerLineSecretToken2026';
 
 /**
  * Read and parse a JSON file.
@@ -20,16 +25,44 @@ const DATA_DIR = path.join(__dirname, '..', 'data');
  */
 const readData = async (fileName) => {
   try {
-    const filePath = path.join(DATA_DIR, fileName);
-    const rawData = await fs.readFile(filePath, 'utf-8');
-    return JSON.parse(rawData);
+    const url = `${MEDIA_SERVER_URL}/data/${fileName}`;
+    const response = await axios.get(url, { timeout: 8000 });
+    return response.data;
   } catch (error) {
-    // If the file doesn't exist, return empty array/object
-    if (error.code === 'ENOENT') {
-      console.warn(`Data file ${fileName} not found. Returning empty data.`);
-      return [];
+    // If the file doesn't exist on media server (404), fall back to local file
+    if (error.response && error.response.status === 404) {
+      console.warn(`Data file ${fileName} not found on media server. Falling back to local copy.`);
+      try {
+        const filePath = path.join(DATA_DIR, fileName);
+        const rawData = await fs.readFile(filePath, 'utf-8');
+        const parsed = JSON.parse(rawData);
+        // Write the local copy to the media server so it exists there next time
+        try {
+          await writeData(fileName, parsed);
+        } catch (writeError) {
+          console.warn(`Could not upload initial database fallback for ${fileName} to media server:`, writeError.message);
+        }
+        return parsed;
+      } catch (localError) {
+        if (localError.code === 'ENOENT') {
+          return [];
+        }
+        throw new AppError(`Failed to read local fallback data for ${fileName}`, 500);
+      }
     }
-    throw new AppError(`Failed to read data from ${fileName}`, 500);
+    console.error(`Failed to read data from media server for ${fileName}:`, error.message);
+    
+    // Fall back to local file if media server is offline or fails
+    try {
+      const filePath = path.join(DATA_DIR, fileName);
+      const rawData = await fs.readFile(filePath, 'utf-8');
+      return JSON.parse(rawData);
+    } catch (localError) {
+      if (localError.code === 'ENOENT') {
+        return [];
+      }
+      throw new AppError(`Failed to read local fallback data for ${fileName}`, 500);
+    }
   }
 };
 
@@ -39,11 +72,30 @@ const readData = async (fileName) => {
  * @param {Array|Object} data - Data to write
  */
 const writeData = async (fileName, data) => {
+  // First write locally for backup
   try {
     const filePath = path.join(DATA_DIR, fileName);
     await fs.writeFile(filePath, JSON.stringify(data, null, 2), 'utf-8');
+  } catch (localError) {
+    console.error(`Failed to save local backup for ${fileName}:`, localError.message);
+  }
+
+  // Then upload to media server using save-json.php
+  try {
+    const url = `${MEDIA_SERVER_URL}/save-json.php`;
+    await axios.post(url, {
+      filename: fileName,
+      content: JSON.stringify(data, null, 2)
+    }, {
+      headers: {
+        'X-Upload-Token': UPLOAD_TOKEN,
+        'Content-Type': 'application/json'
+      },
+      timeout: 10000
+    });
   } catch (error) {
-    throw new AppError(`Failed to write data to ${fileName}`, 500);
+    console.error(`Failed to save ${fileName} to media server:`, error.response?.data || error.message);
+    console.warn(`WARNING: Remote database sync failed for ${fileName}. Changes have been saved locally.`);
   }
 };
 

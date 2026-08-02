@@ -1,1 +1,49 @@
-[]
+[
+  {
+    "id": "ff4a529f-3827-4b22-9089-617879255d6c",
+    "name": "DryCool",
+    "logo": "https://media.powerlinedxb.com/uploads/asset_6a6f588354aea1.26649990.png",
+    "website": "",
+    "displayOrder": 0,
+    "active": true,
+    "createdAt": "2026-08-02T14:24:34.318Z",
+    "updatedAt": "2026-08-02T14:47:31.667Z"
+  },
+  {
+    "id": "355e4c8b-81b5-42d3-81ec-7177a1ba4c53",
+    "name": "Vegpik",
+    "logo": "https://media.powerlinedxb.com/uploads/asset_6a6f533118b5f8.07708156.png",
+    "website": "",
+    "displayOrder": 0,
+    "active": true,
+    "createdAt": "2026-08-02T14:24:51.400Z"
+  },
+  {
+    "id": "cd4c1a02-7ab1-4d76-9f11-43f089b965ea",
+    "name": "WFM",
+    "logo": "https://media.powerlinedxb.com/uploads/asset_6a6f534465ae16.52547175.png",
+    "website": "",
+    "displayOrder": 0,
+    "active": true,
+    "createdAt": "2026-08-02T14:25:12.695Z"
+  },
+  {
+    "id": "e20d42bc-0f6a-476d-a685-62cf6022cb28",
+    "name": "Test",
+    "logo": "https://media.powerlinedxb.com/uploads/asset_6a6f53613d9e26.91192032.png",
+    "website": "",
+    "displayOrder": 0,
+    "active": true,
+    "createdAt": "2026-08-02T14:25:42.010Z",
+    "updatedAt": "2026-08-02T14:48:13.354Z"
+  },
+  {
+    "id": "26eeed0d-55ed-4c53-91b9-72dc51d6820f",
+    "name": "Test",
+    "logo": "https://media.powerlinedxb.com/uploads/asset_6a6f5c80057817.68090031.png",
+    "website": "",
+    "displayOrder": 0,
+    "active": true,
+    "createdAt": "2026-08-02T15:04:41.634Z"
+  }
+]

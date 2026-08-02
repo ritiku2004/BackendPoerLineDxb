@@ -46,8 +46,22 @@ const remove = async (req, res, next) => {
   }
 };
 
+/**
+ * POST /api/customer-queries
+ * Create/submit a new customer query.
+ */
+const create = async (req, res, next) => {
+  try {
+    const query = await customerQueryService.create(req.body);
+    return successResponse(res, 'Customer query submitted successfully', query, 201);
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getAll,
   getById,
   remove,
+  create,
 };

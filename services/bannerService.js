@@ -17,12 +17,12 @@ const getAll = async (query = {}) => {
   let banners = await jsonFileService.readData(FILE_NAME);
   const { search, sortBy = 'displayOrder', sortOrder = 'asc' } = query;
 
-  // Search by title or subtitle
+  // Search by title or subtitle (safe guards for undefined values)
   if (search) {
     const searchLower = search.toLowerCase();
     banners = banners.filter(
       (banner) =>
-        banner.title.toLowerCase().includes(searchLower) ||
+        (banner.title && banner.title.toLowerCase().includes(searchLower)) ||
         (banner.subtitle && banner.subtitle.toLowerCase().includes(searchLower))
     );
   }
@@ -63,7 +63,7 @@ const getById = async (id) => {
  */
 const create = async (bannerData) => {
   const newBanner = {
-    title: bannerData.title,
+    title: bannerData.title || '',
     subtitle: bannerData.subtitle || '',
     buttonText: bannerData.buttonText || '',
     buttonLink: bannerData.buttonLink || '',

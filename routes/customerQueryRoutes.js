@@ -17,4 +17,7 @@ router.get('/:id', customerQueryController.getById);
 // DELETE /api/customer-queries/:id — Delete a query
 router.delete('/:id', customerQueryController.remove);
 
+// POST /api/customer-queries — Submit contact form query
+router.post('/', customerQueryController.create);
+
 module.exports = router;

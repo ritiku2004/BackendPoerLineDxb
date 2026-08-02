@@ -53,8 +53,18 @@ const remove = async (id) => {
   return await jsonFileService.remove(FILE_NAME, id);
 };
 
+/**
+ * Create a new customer query.
+ * @param {Object} queryData - Data of the query (name, email, subject, phone, message)
+ * @returns {Promise<Object>} The created query record
+ */
+const create = async (queryData) => {
+  return await jsonFileService.create(FILE_NAME, queryData);
+};
+
 module.exports = {
   getAll,
   getById,
   remove,
+  create,
 };
