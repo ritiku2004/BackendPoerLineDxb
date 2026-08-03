@@ -12,6 +12,7 @@ const morgan = require('morgan');
 const path = require('path');
 const fs = require('fs');
 
+
 // Import routes
 const bannerRoutes = require('./routes/bannerRoutes');
 const brandRoutes = require('./routes/brandRoutes');
