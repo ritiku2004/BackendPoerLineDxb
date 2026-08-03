@@ -15,7 +15,13 @@ const FILE_NAME = 'brands.json';
  */
 const getAll = async (query = {}) => {
   let brands = await jsonFileService.readData(FILE_NAME);
-  const { search, sortBy = 'displayOrder', sortOrder = 'asc' } = query;
+  const { search, sortBy = 'displayOrder', sortOrder = 'asc', active } = query;
+
+  // Filter by active status if specified
+  if (active !== undefined) {
+    const isActive = active === 'true';
+    brands = brands.filter((brand) => brand.active === isActive);
+  }
 
   // Search by name
   if (search) {

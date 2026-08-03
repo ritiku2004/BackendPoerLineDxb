@@ -8,6 +8,7 @@ const router = express.Router();
 const { body } = require('express-validator');
 const validate = require('../middleware/validate');
 const brandController = require('../controllers/brandController');
+const { protect } = require('../middleware/authMiddleware');
 
 // Validation rules for creating/updating a brand
 const brandValidation = [
@@ -26,19 +27,19 @@ const brandValidation = [
     .withMessage('Display order must be a non-negative integer'),
 ];
 
-// GET /api/brands — List all brands
+// GET /api/brands — List all brands (Public)
 router.get('/', brandController.getAll);
 
-// GET /api/brands/:id — Get brand by ID
+// GET /api/brands/:id — Get brand by ID (Public)
 router.get('/:id', brandController.getById);
 
-// POST /api/brands — Create a new brand
-router.post('/', brandValidation, validate, brandController.create);
+// POST /api/brands — Create a new brand (Protected)
+router.post('/', protect, brandValidation, validate, brandController.create);
 
-// PUT /api/brands/:id — Update a brand
-router.put('/:id', brandValidation, validate, brandController.update);
+// PUT /api/brands/:id — Update a brand (Protected)
+router.put('/:id', protect, brandValidation, validate, brandController.update);
 
-// DELETE /api/brands/:id — Delete a brand
-router.delete('/:id', brandController.remove);
+// DELETE /api/brands/:id — Delete a brand (Protected)
+router.delete('/:id', protect, brandController.remove);
 
 module.exports = router;

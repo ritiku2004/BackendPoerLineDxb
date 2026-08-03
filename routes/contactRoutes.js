@@ -9,6 +9,7 @@ const router = express.Router();
 const { body } = require('express-validator');
 const validate = require('../middleware/validate');
 const contactController = require('../controllers/contactController');
+const { protect } = require('../middleware/authMiddleware');
 
 // Validation rules for updating contact info
 const contactValidation = [
@@ -30,10 +31,10 @@ const contactValidation = [
     .withMessage('WhatsApp number must be less than 50 characters'),
 ];
 
-// GET /api/contact — Get contact info
+// GET /api/contact — Get contact info (Public)
 router.get('/', contactController.get);
 
-// PUT /api/contact — Update contact info
-router.put('/', contactValidation, validate, contactController.update);
+// PUT /api/contact — Update contact info (Protected)
+router.put('/', protect, contactValidation, validate, contactController.update);
 
 module.exports = router;

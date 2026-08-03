@@ -9,6 +9,7 @@ const multer = require('multer');
 const path = require('path');
 const { v4: uuidv4 } = require('uuid');
 const uploadController = require('../controllers/uploadController');
+const { protect } = require('../middleware/authMiddleware');
 
 // Multer storage configuration
 const storage = multer.diskStorage({
@@ -50,7 +51,7 @@ const upload = multer({
   },
 });
 
-// POST /api/upload — Upload a single file
-router.post('/', upload.single('file'), uploadController.uploadFile);
+// POST /api/upload — Upload a single file (Protected)
+router.post('/', protect, upload.single('file'), uploadController.uploadFile);
 
 module.exports = router;

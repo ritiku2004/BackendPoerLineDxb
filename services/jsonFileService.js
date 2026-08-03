@@ -24,45 +24,41 @@ const UPLOAD_TOKEN = 'PowerLineSecretToken2026';
  * @returns {Promise<Array|Object>} Parsed JSON data
  */
 const readData = async (fileName) => {
+  const filePath = path.join(DATA_DIR, fileName);
+
+  // First, try reading from the local filesystem (fast & real-time)
   try {
-    const url = `${MEDIA_SERVER_URL}/data/${fileName}`;
-    const response = await axios.get(url, { timeout: 8000 });
-    return response.data;
-  } catch (error) {
-    // If the file doesn't exist on media server (404), fall back to local file
-    if (error.response && error.response.status === 404) {
-      console.warn(`Data file ${fileName} not found on media server. Falling back to local copy.`);
+    const rawData = await fs.readFile(filePath, 'utf-8');
+    return JSON.parse(rawData);
+  } catch (localError) {
+    // If local file does not exist, fetch it from remote media server
+    if (localError.code === 'ENOENT') {
       try {
-        const filePath = path.join(DATA_DIR, fileName);
-        const rawData = await fs.readFile(filePath, 'utf-8');
-        const parsed = JSON.parse(rawData);
-        // Write the local copy to the media server so it exists there next time
+        console.warn(`Local file ${fileName} not found. Fetching from media server...`);
+        const url = `${MEDIA_SERVER_URL}/data/${fileName}?t=${Date.now()}`;
+        const response = await axios.get(url, { timeout: 8000 });
+        
+        // Cache the fetched data locally for future requests
         try {
-          await writeData(fileName, parsed);
-        } catch (writeError) {
-          console.warn(`Could not upload initial database fallback for ${fileName} to media server:`, writeError.message);
+          await fs.writeFile(filePath, JSON.stringify(response.data, null, 2), 'utf-8');
+        } catch (saveError) {
+          console.warn(`Could not cache remote file ${fileName} locally:`, saveError.message);
         }
-        return parsed;
-      } catch (localError) {
-        if (localError.code === 'ENOENT') {
-          return [];
+        
+        return response.data;
+      } catch (remoteError) {
+        // If file doesn't exist on remote server (404) or server is unreachable, return a default empty template
+        if (remoteError.response && remoteError.response.status === 404) {
+          console.warn(`File ${fileName} not found on media server. Returning empty template.`);
+          return fileName === 'contact.json' ? {} : [];
         }
-        throw new AppError(`Failed to read local fallback data for ${fileName}`, 500);
+        console.error(`Failed to read data from media server for ${fileName}:`, remoteError.message);
+        return fileName === 'contact.json' ? {} : [];
       }
     }
-    console.error(`Failed to read data from media server for ${fileName}:`, error.message);
     
-    // Fall back to local file if media server is offline or fails
-    try {
-      const filePath = path.join(DATA_DIR, fileName);
-      const rawData = await fs.readFile(filePath, 'utf-8');
-      return JSON.parse(rawData);
-    } catch (localError) {
-      if (localError.code === 'ENOENT') {
-        return [];
-      }
-      throw new AppError(`Failed to read local fallback data for ${fileName}`, 500);
-    }
+    // For other errors (e.g. JSON syntax error / corruption), throw an operational error
+    throw new AppError(`Failed to read local data for ${fileName}: ${localError.message}`, 500);
   }
 };
 
@@ -80,23 +76,21 @@ const writeData = async (fileName, data) => {
     console.error(`Failed to save local backup for ${fileName}:`, localError.message);
   }
 
-  // Then upload to media server using save-json.php
-  try {
-    const url = `${MEDIA_SERVER_URL}/save-json.php`;
-    await axios.post(url, {
-      filename: fileName,
-      content: JSON.stringify(data, null, 2)
-    }, {
-      headers: {
-        'X-Upload-Token': UPLOAD_TOKEN,
-        'Content-Type': 'application/json'
-      },
-      timeout: 10000
-    });
-  } catch (error) {
+  // Then upload to media server using save-json.php asynchronously (non-blocking)
+  const url = `${MEDIA_SERVER_URL}/save-json.php`;
+  axios.post(url, {
+    filename: fileName,
+    content: JSON.stringify(data, null, 2)
+  }, {
+    headers: {
+      'X-Upload-Token': UPLOAD_TOKEN,
+      'Content-Type': 'application/json'
+    },
+    timeout: 10000
+  }).catch((error) => {
     console.error(`Failed to save ${fileName} to media server:`, error.response?.data || error.message);
     console.warn(`WARNING: Remote database sync failed for ${fileName}. Changes have been saved locally.`);
-  }
+  });
 };
 
 /**

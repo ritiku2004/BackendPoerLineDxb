@@ -15,7 +15,13 @@ const FILE_NAME = 'banners.json';
  */
 const getAll = async (query = {}) => {
   let banners = await jsonFileService.readData(FILE_NAME);
-  const { search, sortBy = 'displayOrder', sortOrder = 'asc' } = query;
+  const { search, sortBy = 'displayOrder', sortOrder = 'asc', active } = query;
+
+  // Filter by active status if specified
+  if (active !== undefined) {
+    const isActive = active === 'true';
+    banners = banners.filter((banner) => banner.active === isActive);
+  }
 
   // Search by title or subtitle (safe guards for undefined values)
   if (search) {

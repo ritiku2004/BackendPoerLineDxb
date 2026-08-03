@@ -16,6 +16,7 @@ const fs = require('fs');
 const bannerRoutes = require('./routes/bannerRoutes');
 const brandRoutes = require('./routes/brandRoutes');
 const contactRoutes = require('./routes/contactRoutes');
+const authRoutes = require('./routes/authRoutes');
 const customerQueryRoutes = require('./routes/customerQueryRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
 
@@ -71,6 +72,7 @@ app.use('/uploads', express.static(uploadsDir));
 app.use('/api/banners', bannerRoutes);
 app.use('/api/brands', brandRoutes);
 app.use('/api/contact', contactRoutes);
+app.use('/api/auth', authRoutes);
 app.use('/api/customer-queries', customerQueryRoutes);
 app.use('/api/upload', uploadRoutes);
 
