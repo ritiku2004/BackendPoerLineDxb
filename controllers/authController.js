@@ -3,7 +3,7 @@
  * Handles login and profile retrieval endpoints.
  */
 
-const bcrypt = require('bcryptjs');
+const bcrypt = require('bcryptjs'); 
 const jwt = require('jsonwebtoken');
 const userService = require('../services/userService');
 const { JWT_SECRET } = require('../middleware/authMiddleware');
