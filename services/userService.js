@@ -60,8 +60,20 @@ const findById = async (id) => {
   return users.find((user) => user.id === id) || null;
 };
 
+/**
+ * Update user record.
+ * @param {string} id
+ * @param {Object} updateData
+ * @returns {Promise<Object>} Updated user record
+ */
+const update = async (id, updateData) => {
+  return jsonFileService.update(FILE_NAME, id, updateData);
+};
+
 module.exports = {
   initializeDefaultUser,
   findByEmail,
   findById,
+  update,
 };
+

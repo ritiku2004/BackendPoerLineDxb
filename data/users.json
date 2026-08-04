@@ -3,8 +3,9 @@
     "id": "admin-default-uuid-2026",
     "name": "Admin",
     "email": "admin@powerlinedxb.com",
-    "password": "$2b$10$QQapyQRL1oLF0/2JlQcO6eXqGoiHgB79VS/ZuynQDUX7sSEWQANpq",
+    "password": "$2b$10$e06twmlTnAe9YpyOZmgZpuDYgoUzPiBVlzZeDjEKKGf4VKQzZiDFW",
     "role": "admin",
-    "createdAt": "2026-08-03T14:41:06.121Z"
+    "createdAt": "2026-08-03T14:41:06.121Z",
+    "updatedAt": "2026-08-04T04:53:02.561Z"
   }
 ]

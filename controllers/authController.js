@@ -72,7 +72,45 @@ const getMe = async (req, res, next) => {
   }
 };
 
+/**
+ * POST /api/auth/change-password
+ * Changes the authenticated user's password.
+ */
+const changePassword = async (req, res, next) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    if (!currentPassword || !newPassword) {
+      return next(new AppError('Please provide both current and new passwords', 400));
+    }
+
+    // 1. Fetch user by ID to get the stored hashed password
+    const user = await userService.findById(req.user.id);
+    if (!user) {
+      return next(new AppError('User not found', 404));
+    }
+
+    // 2. Compare current password with database
+    const isCorrect = await bcrypt.compare(currentPassword, user.password);
+    if (!isCorrect) {
+      return next(new AppError('Incorrect current password', 400));
+    }
+
+    // 3. Hash the new password
+    const hashedNewPassword = await bcrypt.hash(newPassword, 10);
+
+    // 4. Update the user
+    await userService.update(user.id, { password: hashedNewPassword });
+
+    return successResponse(res, 'Password changed successfully');
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   login,
   getMe,
+  changePassword,
 };
+
